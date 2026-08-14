@@ -201,10 +201,7 @@ weights to be passed as `combine_inputs.topk_weights` and returned via
 | Operation | Struct             | Field             | Dims       |
 |:---------:|:-------------------|:------------------|:----------:|
 | Dispatch  | dispatch_inputs    | tokens            | [B x H]    |
-|           | dispatch_inputs    | topk_weights      | [B x K]    |
 |           | dispatch_outputs   | tokens            | [N(r) x H] |
-|           | dispatch_outputs   | topk_weights      | [N(r) x K] |
-|           | dispatch_outputs   | topk_idx          | [N(r) x K] |
 | Combine   | combine_inputs     | tokens            | [N(r) x H] |
 |           | combine_inputs     | **topk_weights**  | [N(r) x K] |
 |           | combine_outputs    | tokens            | [B x H]    |
