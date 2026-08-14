@@ -273,8 +273,11 @@ export PATH="${CUDA_HOME}/bin:${NCCL_HOME}/bin:${MPI_HOME}/bin:$PATH"
 ### Step 2: Build NCCL EP Library and Test
 
 ```bash
+# nvidia-smi reports compute_cap with a decimal point (e.g. 9.0), but NVCC
+# arch strings must be integers. Strip it from COMPUTE_CAP before use.
+COMPUTE_CAP_INT=$(echo "${COMPUTE_CAP}" | tr -d '[:space:].')
 make -C nccl_ep MPI=1 \
-       NVCC_GENCODE="-gencode=arch=compute_${COMPUTE_CAP},code=sm_${COMPUTE_CAP}"
+       NVCC_GENCODE="-gencode=arch=compute_${COMPUTE_CAP_INT},code=sm_${COMPUTE_CAP_INT}"
 ```
 
 Once `make` command is successfuly completed, the following files will be created:
