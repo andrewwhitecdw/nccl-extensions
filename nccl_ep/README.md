@@ -157,9 +157,9 @@ by NCCL windows. See the full public API contract in `nccl_ep.h`.
 | Operation | Struct             | Field             | Dims             |
 |:---------:|:-------------------|:------------------|:----------------:|
 | Dispatch  | dispatch_inputs    | tokens            | [B x H]          |
-|           | dispatch_outputs   | tokens            | [L x (R*B) x H]  |
+|           | dispatch_outputs   | tokens            | [L x (R*max_dispatch_tokens_per_rank) x H] |
 |           | layout_info        | expert_counters   | [L]              |
-| Combine   | combine_inputs     | tokens            | [L x (R*B) x H]  |
+| Combine   | combine_inputs     | tokens            | [L x (R*max_dispatch_tokens_per_rank) x H] |
 |           | combine_outputs    | tokens            | [B x H]          |
 |           | combine_outputs    | topk_weights      | [B x K]          |
 
