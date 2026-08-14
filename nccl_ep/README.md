@@ -1204,12 +1204,12 @@ if (expert_major) {
     // Rank-major REQUIRES dispatch to also return per-slot routing metadata, both
     // 3D [nRanks, max_dispatch_tokens_per_rank, top_k]:
     cudaMalloc(&out_w_data,   out_w_dims[0]   * out_w_dims[1]   * out_w_dims[2]   * sizeof(float));
-    cudaMalloc(&out_idx_data, out_idx_dims[0] * out_idx_dims[1] * out_idx_dims[2] * sizeof(int32_t));
+    cudaMalloc(&out_idx_data, out_idx_dims[0] * out_idx_dims[1] * out_idx_dims[2] * sizeof(int64_t));
     out_topk_weights = (ncclEpTensor_t){ NCCL_EP_TENSOR_INIT_INLINE,
                                          .ndim = 3, .datatype = ncclFloat32,
                                          .data = out_w_data, .sizes = out_w_dims };
     out_topk_idx     = (ncclEpTensor_t){ NCCL_EP_TENSOR_INIT_INLINE,
-                                         .ndim = 3, .datatype = ncclInt32,
+                                         .ndim = 3, .datatype = ncclInt64,
                                          .data = out_idx_data, .sizes = out_idx_dims };
     dispatch_out.topk_weights = &out_topk_weights;
     dispatch_out.topk_idx     = &out_topk_idx;
