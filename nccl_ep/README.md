@@ -58,8 +58,8 @@ ncclEpGroupDestroy(ep_group);
 // `layout_info` is an optional ncclEpLayoutInfo_t* whose fields advertise
 // device-side metadata tensors (expert_counters, src_rank_counters,
 // expert_offsets, recv_total_counter).
-ncclEpCreateHandle(&handle, ep_group, layout, &topk_idx, layout_info, handle_cfg, stream);
-ncclEpUpdateHandle(handle, &new_topk_idx, layout_info, stream);  // optional: refresh routing
+ncclEpCreateHandle(&handle, ep_group, layout, topk_idx, layout_info, handle_cfg, stream);
+ncclEpUpdateHandle(handle, new_topk_idx, layout_info, stream);  // optional: refresh routing
 ncclEpHandleDestroy(handle);
 
 // Communication operations. inputs / outputs are named-struct pointers
