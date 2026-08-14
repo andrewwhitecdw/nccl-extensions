@@ -172,9 +172,15 @@ static void epSetupCombineTensors(
         }
         void* data;
         data = (*expert_outputs)->data;
+        const size_t chunk_bytes = len * 2;
         for (unsigned int e = 0; e < num_local_experts; ++e) {
-            size_t offset_bytes = static_cast<size_t>(e) * max_dispatch_tokens_per_rank * hidden * nRanks * 2;
-            CUDACHECK(cudaMemcpy(static_cast<uint8_t*>(data) + offset_bytes, host, len * 2, cudaMemcpyHostToDevice));
+            // expert_outputs is [num_local_experts, max_dispatch_tokens_per_rank * nRanks, hidden];
+            // copy the seeded per-rank chunk to each rank slot.
+            size_t expert_offset_bytes = static_cast<size_t>(e) * max_dispatch_tokens_per_rank * hidden * nRanks * 2;
+            for (int r = 0; r < nRanks; ++r) {
+                size_t offset_bytes = expert_offset_bytes + static_cast<size_t>(r) * chunk_bytes;
+                CUDACHECK(cudaMemcpy(static_cast<uint8_t*>(data) + offset_bytes, host, chunk_bytes, cudaMemcpyHostToDevice));
+            }
         }
         delete[] host;
     } else {
