@@ -1057,6 +1057,8 @@ protected:
     ncclEpTensor_t* topk_idx2_ = nullptr;
     ncclEpTensor_t* topk_idx2_em_ = nullptr;
     int64_t* d_topk2_ = nullptr;
+    ncclEpGroup_t group_ = nullptr;
+    ncclEpGroup_t group_em_ = nullptr;
 
     void SetUp() override {
         CUDA_ASSERT(cudaMalloc(&d_topk2_, kNumTokens * kTopK2 * sizeof(int64_t)));
@@ -1073,18 +1075,33 @@ protected:
         CUDA_ASSERT(cudaMemcpy(d_topk2_, routing, sizeof(routing), cudaMemcpyHostToDevice));
         NCCL_ASSERT(epTensorCreate(&topk_idx2_, 2, ncclInt64, d_topk2_, kNumTokens, kTopK2));
         NCCL_ASSERT(epTensorCreate(&topk_idx2_em_, 2, ncclInt64, d_topk2_, kNumTokens, kTopK2));
+
+        ncclEpGroupConfig_t gcfg = NCCL_EP_GROUP_CONFIG_INIT;
+        gcfg.algorithm = NCCL_EP_ALGO_HIGH_THROUGHPUT;
+        gcfg.num_experts = kNumExperts;
+        gcfg.max_dispatch_tokens_per_rank = kNumTokens;
+        gcfg.max_token_bytes = kHidden * sizeof(nv_bfloat16);
+        gcfg.rdma_buffer_size = NCCL_EP_AUTO;
+        gcfg.num_qp_per_rank = NCCL_EP_AUTO;
+        gcfg.num_channels = NCCL_EP_AUTO;
+        gcfg.max_recv_tokens_per_rank = kMaxRecvSlots;
+        gcfg.num_topk = kTopK2;
+        NCCL_ASSERT(ncclEpCreateGroup(&group_, g_comm, &gcfg));
+        NCCL_ASSERT(ncclEpCreateGroup(&group_em_, g_comm, &gcfg));
     }
 
     void TearDown() override {
         if (topk_idx2_em_) ncclEpTensorDestroy(topk_idx2_em_);
         if (topk_idx2_) ncclEpTensorDestroy(topk_idx2_);
         if (d_topk2_) cudaFree(d_topk2_);
+        if (group_em_) NCCL_ASSERT(ncclEpGroupDestroy(group_em_));
+        if (group_) NCCL_ASSERT(ncclEpGroupDestroy(group_));
     }
 
     ncclEpHandle_t make_handle2(const ncclEpHandleConfig_t* cfg, const ncclEpLayoutInfo_t* layout_info = nullptr) {
         ncclEpHandle_t h = nullptr;
         EXPECT_EQ(
-            ncclEpCreateHandle(&h, g_ep_group, NCCL_EP_LAYOUT_FLAT, topk_idx2_, layout_info, cfg, g_stream),
+            ncclEpCreateHandle(&h, group_, NCCL_EP_LAYOUT_FLAT, topk_idx2_, layout_info, cfg, g_stream),
             ncclSuccess);
         EXPECT_EQ(cudaStreamSynchronize(g_stream), cudaSuccess);
         return h;
@@ -1095,7 +1112,7 @@ protected:
         EXPECT_EQ(
             ncclEpCreateHandle(
                 &h,
-                g_ep_group_em,
+                group_em_,
                 NCCL_EP_LAYOUT_EXPERT_MAJOR,
                 topk_idx2_em_,
                 layout_info,
