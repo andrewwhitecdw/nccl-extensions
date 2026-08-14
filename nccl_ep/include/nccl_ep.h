@@ -958,7 +958,7 @@ ncclResult_t ncclEpCombine(
 // Reserved config struct for future options. Callers may pass NULL (defaults)
 // or initialise via NCCL_EP_COMPLETE_CONFIG_INIT. The size/magic fields follow
 // the same ABI/initialisation rules as the other public structs and
-// also give the type complete shape (cybind / pycparser require this), so the
+// also give the type complete shape (pybind11 / pycparser require this), so the
 // typedef stays struct-form rather than pointer-form — callers can spell
 // pointer-to-const as `const ncclEpCompleteConfig_t*` naturally.
 typedef struct ncclEpCompleteConfig {
